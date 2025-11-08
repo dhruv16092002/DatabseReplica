@@ -1,0 +1,62 @@
+version: "3.8"
+
+services:
+  mariadb-primary:
+    image: mariadb:11
+    container_name: mariadb-primary
+    environment:
+      MYSQL_ROOT_PASSWORD: maria
+      MYSQL_DATABASE: mydb
+      MYSQL_USER: repl_user
+      MYSQL_PASSWORD: repl_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - primary_data:/var/lib/mysql
+      - ./primary-init:/docker-entrypoint-initdb.d
+    command:
+      --server-id=1
+      --log-bin=mysql-bin
+      --binlog-format=ROW
+      --skip-networking=0
+
+  mariadb-replica:
+    image: mariadb:11
+    container_name: mariadb-replica
+    depends_on:
+      - mariadb-primary
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: mydb
+    ports:
+      - "3308:3306"
+    volumes:
+      - replica_data:/var/lib/mysql
+      - ./replica-init:/docker-entrypoint-initdb.d
+    command:
+      --server-id=2
+      --relay-log=mysql-relay-bin
+      --read-only=1
+
+  mariadb-replica2:
+    image: mariadb:11
+    container_name: mariadb-replica2
+    depends_on:
+      - mariadb-primary
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: mydb
+    ports:
+      - "3309:3306"
+    volumes:
+      - replica_data2:/var/lib/mysql
+      - ./replica2-init:/docker-entrypoint-initdb.d
+    command:
+      --server-id=2
+      --relay-log=mysql-relay-bin
+      --read-only=1
+
+volumes:
+  primary_data:
+  replica_data:
+  replica_data2:

@@ -1,0 +1,6 @@
+CHANGE MASTER TO
+  MASTER_HOST='mariadb-primary',
+  MASTER_USER='repl_user',
+  MASTER_PORT=3306,
+  MASTER_PASSWORD='repl_pass';
+START SLAVE;

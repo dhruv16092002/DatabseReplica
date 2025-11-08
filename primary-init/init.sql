@@ -1,0 +1,3 @@
+CREATE OR REPLACE USER 'repl_user'@'%' IDENTIFIED BY 'repl_pass';
+GRANT REPLICATION SLAVE ON *.* TO 'repl_user'@'%';
+FLUSH PRIVILEGES;
